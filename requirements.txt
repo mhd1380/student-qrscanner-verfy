@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+pydantic
+qrcode
+pillow
+requests
+opencv-python
+pyzbar
+Jinja2
+python-multipart

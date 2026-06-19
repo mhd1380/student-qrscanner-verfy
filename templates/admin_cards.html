@@ -1,0 +1,57 @@
+{% extends "admin_base.html" %}
+{% block title %}مدیریت کارت‌ها{% endblock %}
+
+{% block content %}
+<div class="grid">
+  <div class="card">
+    <form method="get" class="toolbar">
+      <input name="q" value="{{ q }}" placeholder="جستجو: نام یا شماره دانشجویی"/>
+      <select name="status">
+        <option value="">همه وضعیت‌ها</option>
+        <option value="active"  {% if status=="active" %}selected{% endif %}>فعال</option>
+        <option value="inactive"{% if status=="inactive" %}selected{% endif %}>غیرفعال</option>
+        <option value="revoked"{% if status=="revoked" %}selected{% endif %}>باطل شده</option>
+      </select>
+      <button type="submit">اعمال</button>
+    </form>
+
+    <div style="margin-top:12px; overflow:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>کد کارت</th>
+            <th>شماره دانشجویی</th>
+            <th>نام</th>
+            <th>وضعیت</th>
+            <th>تغییر وضعیت</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for card, st in rows %}
+          <tr>
+            <td>{{ card.id }}</td>
+            <td>{{ st.student_number }}</td>
+            <td>{{ st.full_name }}</td>
+            <td><span class="pill">{{ card.status }}</span></td>
+            <td>
+              <form class="row-actions" method="post" action="/admin/cards/{{ card.id }}/status">
+                <select name="status">
+                  <option value="active" {% if card.status=="active" %}selected{% endif %}>فعال</option>
+                  <option value="inactive" {% if card.status=="inactive" %}selected{% endif %}>غیرفعال</option>
+                  <option value="revoked" {% if card.status=="revoked" %}selected{% endif %}>باطل شده</option>
+                </select>
+                <button type="submit">ثبت</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="muted" style="margin-top:10px;">
+      برای جلوگیری از بهم‌ریختگی، فقط ۲۰۰ مورد اول نمایش داده می‌شود.
+    </div>
+  </div>
+</div>
+{% endblock %}

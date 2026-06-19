@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>{% block title %}پنل مدیریت{% endblock %}</title>
+
+  <!-- فونت فارسی -->
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet"/>
+
+  <style>
+    :root{
+      --bg0:#070b18;
+      --bg1:#0b1020;
+      --card:rgba(255,255,255,.06);
+      --border:rgba(255,255,255,.12);
+      --text:rgba(255,255,255,.92);
+      --muted:rgba(255,255,255,.72);
+      --shadow: 0 30px 80px rgba(0,0,0,.45);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: Vazirmatn, sans-serif;
+      background:
+        radial-gradient(1200px 700px at 85% 20%, rgba(79,70,229,.20), transparent 60%),
+        radial-gradient(900px 600px at 20% 70%, rgba(14,165,233,.12), transparent 60%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      color:var(--text);
+      min-height:100vh;
+    }
+
+    .wrap{max-width:1200px; margin:0 auto; padding:18px;}
+
+    .top{
+      display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+      padding:14px 16px;
+      border:1px solid var(--border);
+      border-radius:16px;
+      background:rgba(255,255,255,.04);
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+    }
+    .nav{display:flex; gap:10px; flex-wrap:wrap; align-items:center;}
+    .nav a{
+      text-decoration:none; color:var(--text);
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.06);
+    }
+    .nav a:hover{ background:rgba(255,255,255,.10); }
+
+    .grid{display:grid; grid-template-columns: repeat(12, 1fr); gap:12px; margin-top:12px;}
+    .card{
+      grid-column: span 12;
+      border:1px solid var(--border);
+      border-radius:16px;
+      background:var(--card);
+      padding:14px;
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+    }
+
+    .kpi{display:grid; grid-template-columns: repeat(3, 1fr); gap:12px;}
+    .kpi .box{
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px;
+      background:rgba(0,0,0,.18);
+    }
+    .muted{color:var(--muted)}
+
+    table{width:100%; border-collapse:collapse; overflow:hidden; border-radius:14px;}
+    th,td{padding:10px; border-bottom:1px solid var(--border); text-align:right; vertical-align:top;}
+    th{background:rgba(0,0,0,.18)}
+    .row-actions{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+
+    button,select,input,a.btnLink{
+      font-family: inherit;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.06);
+      color:var(--text);
+      padding:10px 12px;
+      font-size:16px;
+    }
+    button{cursor:pointer}
+    button:hover, select:hover, input:hover{ background:rgba(255,255,255,.10); }
+
+    /* ====== اصلاح دراپ‌دان: متن آیتم‌های داخل لیست مشکی ====== */
+    /* خود select (حالت بسته) همچنان سفید/تم تاریک بماند */
+    select{
+      color: var(--text);
+      background: rgba(255,255,255,.06);
+    }
+    /* آیتم‌های داخل dropdown (optionها) */
+    select option,
+    select optgroup{
+      color: #000 !important;
+      background: #fff !important;
+    }
+    /* ========================================================= */
+
+    .pill{
+      padding:4px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      display:inline-block;
+      background: rgba(255,255,255,.06);
+    }
+
+    .toolbar{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:flex-start;
+    }
+
+    @media (max-width: 900px){
+      .kpi{grid-template-columns:1fr}
+      button,select,input,a.btnLink{width:100%}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div style="font-weight:900; font-size:20px;">پنل مدیریت سامانه QR</div>
+        <div class="muted">مدیریت کارت‌ها و گزارش اسکن‌ها</div>
+      </div>
+      <div class="nav">
+        <a href="/admin/dashboard">داشبورد</a>
+        <a href="/admin/cards">کارت‌ها</a>
+        <a href="/admin/logs">گزارش اسکن</a>
+		 <a href="/admin/add-student" style="background:rgba(255,255,255,.06);border-radius:12px;padding:10px 12px;">➕ افزودن دانشجو</a>
+      </div>
+    </div>
+
+    {% block content %}{% endblock %}
+  </div>
+</body>
+</html>

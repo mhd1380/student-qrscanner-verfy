@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>اسکن کارت دانشجویی</title>
+
+  <!-- فونت فارسی -->
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet"/>
+
+  <style>
+    :root{
+      --ok:#16a34a;
+      --bad:#dc2626;
+
+      --bg0:#070b18;
+      --bg1:#0b1020;
+      --card: rgba(255,255,255,.06);
+      --border: rgba(255,255,255,.12);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.74);
+
+      --shadow: 0 30px 80px rgba(0,0,0,.45);
+    }
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: Vazirmatn, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(1200px 700px at 85% 20%, rgba(79,70,229,.22), transparent 60%),
+        radial-gradient(900px 600px at 20% 70%, rgba(14,165,233,.14), transparent 60%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      overflow:hidden;
+    }
+
+    .page{
+      height:100vh;
+      display:grid;
+      grid-template-rows:auto 1fr;
+    }
+
+    .topbar{
+      padding:16px 18px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255,255,255,.03);
+      backdrop-filter: blur(8px);
+    }
+
+    .topRow{
+      max-width: 1280px;
+      margin: 0 auto;
+      display:flex;
+      gap: 14px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .logo{
+      width:42px;
+      height:42px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.06);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:900;
+      letter-spacing:.5px;
+      user-select:none;
+    }
+    .title{
+      margin:0;
+      font-size: 28px;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+    .subtitle{
+      margin:2px 0 0 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    .topActions{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+    .btn{
+      font-family: inherit;
+      font-size: 16px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      cursor:pointer;
+    }
+    .btn:hover{ background: rgba(255,255,255,.10); }
+
+    .content{
+      padding:18px;
+      height:100%;
+    }
+    .grid{
+      height:100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      display:grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap:18px;
+      align-items:stretch;
+    }
+
+    .panel{
+      border:1px solid var(--border);
+      border-radius: 20px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+      min-height: 0;
+      backdrop-filter: blur(10px);
+    }
+
+    /* پنل دوربین */
+    .camHeader{
+      padding:14px 16px;
+      font-size:18px;
+      color: var(--muted);
+      border-bottom:1px solid var(--border);
+      background: rgba(0,0,0,.18);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.06);
+      font-size: 14px;
+      color: var(--text);
+      white-space:nowrap;
+      user-select:none;
+    }
+    .dot{
+      width:8px;height:8px;border-radius:50%;
+      background: rgba(255,255,255,.65);
+      box-shadow: 0 0 0 3px rgba(255,255,255,.10);
+    }
+
+    #reader{
+      height: calc(100% - 58px);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding: 12px;
+    }
+
+    #reader video{
+      width:100% !important;
+      height:100% !important;
+      object-fit:cover !important;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.10);
+    }
+
+    /* پیام اولیه */
+    .initialOverlay{
+      position:absolute;
+      inset: 58px 12px 12px 12px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      pointer-events:none;
+      text-align:center;
+    }
+    .initialBox{
+      width: min(760px, 92%);
+      background: rgba(0,0,0,.45);
+      border:1px solid rgba(255,255,255,.18);
+      border-radius:18px;
+      padding:16px 18px;
+      backdrop-filter: blur(8px);
+    }
+    .initialBox .big{
+      font-size:22px;
+      font-weight:900;
+      margin:0 0 8px 0;
+      line-height:1.7;
+    }
+    .initialBox .small{
+      margin:0;
+      color:rgba(255,255,255,.82);
+      font-size:16px;
+      line-height:1.9;
+    }
+
+    /* پنل نتیجه */
+    .resultWrap{
+      height:100%;
+      display:grid;
+      grid-template-rows: 1fr;
+    }
+
+    .resultCard{
+      height:100%;
+      display:none;
+      grid-template-columns: 1fr 1fr;
+      min-height:0;
+      border-radius: 22px;
+      overflow:hidden;
+    }
+
+    /* سمت عکس */
+    .photoSide{
+      background: #cfcfcf;
+      position:relative;
+      overflow:hidden;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .photoSide img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+    }
+
+    /* placeholder تصویری */
+    .photoPlaceholder{
+      width:100%;
+      height:100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding: 26px;
+      background:
+        radial-gradient(900px 500px at 50% 40%, rgba(0,0,0,.06), transparent 55%),
+        linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.00));
+    }
+    .phCard{
+      width: min(360px, 90%);
+      border-radius: 18px;
+      border: 1px solid rgba(0,0,0,.12);
+      background: rgba(255,255,255,.35);
+      backdrop-filter: blur(6px);
+      padding: 18px 16px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .phSvg{
+      width: 180px;
+      height: 180px;
+      opacity: .9;
+      filter: drop-shadow(0 10px 18px rgba(0,0,0,.18));
+    }
+
+    /* شمارنده */
+    .countdown{
+      position:absolute;
+      bottom:16px;
+      left:16px;
+      width: 44px;
+      height: 44px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border-radius: 14px;
+      background: rgba(0,0,0,.35);
+      border:1px solid rgba(255,255,255,.20);
+      backdrop-filter: blur(8px);
+      font-size:16px;
+      color:#fff;
+      user-select:none;
+    }
+
+    /* سمت اطلاعات: مقدار + راهنما */
+    .infoSide{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding: 22px;
+      text-align:right;
+    }
+    .infoSide.ok{ background: var(--ok); }
+    .infoSide.bad{ background: var(--bad); }
+
+    .kv{
+      width:100%;
+      max-width: 420px;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+
+    .kvRow{
+      background: rgba(0,0,0,.18);
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 16px;
+      padding: 14px 14px;
+    }
+
+    .kvValue{
+      font-size: 30px;
+      font-weight: 900;
+      line-height: 1.25;
+      text-align:center;
+      letter-spacing: .2px;
+      text-shadow: 0 2px 0 rgba(0,0,0,.18);
+    }
+
+    .kvHint{
+      margin-top:6px;
+      font-size: 14px;
+      opacity: .9;
+      text-align:center;
+    }
+
+    /* خطا: کوچک‌تر + تک‌خطی */
+    .kvValueError{
+      font-size: 22px;
+      font-weight: 850;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: 0;
+    }
+
+    @media (max-width: 980px){
+      body{ overflow:auto; }
+      .grid{ grid-template-columns: 1fr; }
+      .resultCard{ grid-template-columns: 1fr; }
+      .title{ font-size:24px; }
+      .page{ height:auto; min-height:100vh; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+    <div class="topbar">
+      <div class="topRow">
+        <div class="brand">
+          <div class="logo">QR</div>
+          <div>
+            <h1 class="title">اسکن کارت دانشجویی</h1>
+            <p class="subtitle">QR را داخل کادر نگه دارید تا به صورت خودکار اسکن شود.</p>
+          </div>
+        </div>
+
+        <div class="topActions">
+          <button class="btn" id="btnClear" type="button">پاک کردن نتیجه</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="grid">
+        <!-- دوربین -->
+        <div class="panel" id="camPanel">
+          <div class="camHeader">
+            <div>کارت دانشجویی را جلوی دوربین نگه دارید</div>
+            <span class="chip"><span class="dot"></span>اسکن فعال</span>
+          </div>
+
+          <div id="reader"></div>
+
+          <div class="initialOverlay" id="initialOverlay">
+            <div class="initialBox">
+              <p class="big">کارت را مقابل دوربین بگیرید تا به صورت خودکار اسکن شود.</p>
+              <p class="small">اگر مرورگر اجازه دوربین خواست، روی Allow بزنید. برای فعال شدن صدا یک بار روی صفحه کلیک کنید.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- نتیجه -->
+        <div class="panel">
+          <div class="resultWrap">
+            <div class="resultCard" id="resultCard">
+              <div class="photoSide">
+                <img id="photo" alt="student photo" style="display:none;">
+
+                <!-- Placeholder تصویری (وقتی عکس نداریم) -->
+                <div id="photoPlaceholder" class="photoPlaceholder" aria-label="عکس موجود نیست">
+                  <div class="phCard">
+                    <svg class="phSvg" viewBox="0 0 128 128" role="img" aria-hidden="true">
+                      <defs>
+                        <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+                          <stop offset="0" stop-color="#111827" stop-opacity=".65"/>
+                          <stop offset="1" stop-color="#111827" stop-opacity=".35"/>
+                        </linearGradient>
+                      </defs>
+
+                      <rect x="14" y="18" width="100" height="92" rx="16" fill="url(#g1)" stroke="#111827" stroke-opacity=".35" stroke-width="2"/>
+                      <rect x="24" y="28" width="80" height="72" rx="12" fill="#ffffff" fill-opacity=".10"/>
+
+                      <circle cx="64" cy="55" r="14" fill="#ffffff" fill-opacity=".75"/>
+                      <path d="M38 92c6-14 18-20 26-20s20 6 26 20" fill="#ffffff" fill-opacity=".75"/>
+
+                      <path d="M34 34 L94 94" stroke="#ffffff" stroke-opacity=".85" stroke-width="8" stroke-linecap="round"/>
+                    </svg>
+                  </div>
+                </div>
+
+                <div class="countdown" id="countdown" style="display:none;">10</div>
+              </div>
+
+              <div class="infoSide ok" id="infoSide">
+                <div class="kv">
+                  <div class="kvRow">
+                    <div class="kvValue" id="studentNumber">-</div>
+                    <div class="kvHint">شماره دانشجویی</div>
+                  </div>
+
+                  <div class="kvRow">
+                    <div class="kvValue" id="jalaliDate">-</div>
+                    <div class="kvHint">تاریخ</div>
+                  </div>
+
+                  <div class="kvRow" id="errorBox" style="display:none;">
+                    <div class="kvValue kvValueError" id="errorMsg">-</div>
+                    <div class="kvHint">خطا</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- وقتی نتیجه‌ای نیست، کارت نتیجه نمایش داده نمی‌شود -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <script>
+    const API_VERIFY = "/scan/verify";
+    const FPS = 10;
+    const QRBOX = 300;
+
+    const SHOW_MS = 10000;
+    const COOLDOWN_MS = 1200;
+
+    let scanner = null;
+    let running = false;
+
+    let lastText = null;
+    let lastTs = 0;
+
+    let hideTimer = null;
+    let countdownTimer = null;
+
+    // قفل موقت نمایش نتیجه
+    let showingResult = false;
+
+    // ---------- صدا ----------
+    let audioCtx = null;
+
+    function ensureAudio(){
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(()=>{});
+    }
+
+    function beep(freq, durationMs, type="sine", peak=0.30){
+      try{
+        ensureAudio();
+        if (!audioCtx || audioCtx.state !== "running") return;
+
+        const t0 = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t0);
+
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(peak, t0 + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + durationMs/1000);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(t0);
+        osc.stop(t0 + durationMs/1000);
+      }catch{}
+    }
+
+    function soundOk(){
+      beep(880,120,"sine",0.25);
+      setTimeout(()=>beep(1175,120,"sine",0.25),140);
+    }
+
+    // خطای معمولی (برای invalid/bad_sig/expired/... )
+    function soundBad(){
+      beep(220,260,"sine",0.30);
+    }
+
+    // هشدار تندتر (برای inactive / revoked)
+    function soundAlert(){
+      // چند بوق تیز پشت‌سرهم
+      const seq = [
+        {f: 880, ms: 110},
+        {f: 880, ms: 110},
+        {f: 740, ms: 140},
+        {f: 880, ms: 110},
+        {f: 660, ms: 220},
+      ];
+      let t = 0;
+      for (const s of seq){
+        setTimeout(()=>beep(s.f, s.ms, "sawtooth", 0.22), t);
+        t += s.ms + 60;
+      }
+    }
+
+    document.addEventListener("pointerdown", ensureAudio, { once:true });
+
+    // ---------- پیام‌ها ----------
+    const REASON_FA = {
+      not_found: "دانشجو در سیستم پیدا نشد",
+      no_card: "برای این دانشجو کارتی ثبت نشده است",
+      inactive: "کارت غیرفعال است",
+      revoked: "کارت باطل شده است",
+      bad_sig: "کد QR معتبر نیست یا دستکاری شده است",
+      expired: "کد QR منقضی شده است",
+      invalid: "کد QR معتبر نیست یا متعلق به این سامانه نیست",
+    };
+
+    function el(id){ return document.getElementById(id); }
+
+    function toFaMessage(data){
+      if (data && data.message) return data.message;
+      const r = data && data.reason ? String(data.reason) : "";
+      return REASON_FA[r] || "کد QR معتبر نیست";
+    }
+
+    function todayJalali(){
+      try {
+        return new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        }).format(new Date());
+      } catch {
+        return "—";
+      }
+    }
+
+    function clearTimers(){
+      if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+      if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+    }
+
+    function showInitial(){
+      clearTimers();
+      showingResult = false;
+
+      el("resultCard").style.display = "none";
+      el("initialOverlay").style.display = "flex";
+      el("countdown").style.display = "none";
+    }
+
+    function startAutoHide(){
+      clearTimers();
+
+      let sec = Math.ceil(SHOW_MS / 1000);
+      el("countdown").textContent = String(sec);
+      el("countdown").style.display = "flex";
+
+      countdownTimer = setInterval(() => {
+        sec -= 1;
+        el("countdown").textContent = String(sec);
+        if (sec <= 0) {
+          clearInterval(countdownTimer);
+          countdownTimer = null;
+        }
+      }, 1000);
+
+      hideTimer = setTimeout(() => {
+        showInitial();
+      }, SHOW_MS);
+    }
+
+    function showOk(student){
+      showingResult = true;
+      soundOk();
+
+      el("initialOverlay").style.display = "none";
+      el("resultCard").style.display = "grid";
+
+      el("infoSide").className = "infoSide ok";
+      el("errorBox").style.display = "none";
+
+      el("studentNumber").textContent = student.student_number || "-";
+      el("jalaliDate").textContent = todayJalali();
+
+      const photo = el("photo");
+      const ph = el("photoPlaceholder");
+
+      if (student.photo_url) {
+        photo.src = student.photo_url;
+        photo.style.display = "block";
+        ph.style.display = "none";
+      } else {
+        photo.removeAttribute("src");
+        photo.style.display = "none";
+        ph.style.display = "flex";
+      }
+
+      startAutoHide();
+    }
+
+    function showBad(messageFa, reason){
+      showingResult = true;
+
+      // اگر کارت غیرفعال/باطل بود هشداردهنده‌تر
+      if (reason === "inactive" || reason === "revoked") soundAlert();
+      else soundBad();
+
+      el("initialOverlay").style.display = "none";
+      el("resultCard").style.display = "grid";
+
+      el("infoSide").className = "infoSide bad";
+
+      el("studentNumber").textContent = "-";
+      el("jalaliDate").textContent = "-";
+
+      el("errorBox").style.display = "block";
+      el("errorMsg").textContent = messageFa || "خطا";
+
+      const photo = el("photo");
+      const ph = el("photoPlaceholder");
+      photo.removeAttribute("src");
+      photo.style.display = "none";
+      ph.style.display = "flex";
+
+      startAutoHide();
+    }
+
+    async function verifyQr(qrText){
+      if (showingResult) return;
+
+      const now = Date.now();
+      if (qrText === lastText && (now - lastTs) < COOLDOWN_MS) return;
+      lastText = qrText;
+      lastTs = now;
+
+      try {
+        const res = await fetch(API_VERIFY, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ qr: qrText })
+        });
+
+        const data = await res.json();
+        if (data.ok) showOk(data.student || {});
+        else showBad(toFaMessage(data), data.reason);
+      } catch (e) {
+        showBad("خطا در ارتباط با سرور", "network");
+      }
+    }
+
+    async function startScanner(){
+      if (running) return;
+
+      scanner = new Html5Qrcode("reader");
+      const devices = await Html5Qrcode.getCameras();
+
+      if (!devices || devices.length === 0) {
+        showBad("هیچ دوربینی پیدا نشد", "no_camera");
+        return;
+      }
+
+      await scanner.start(
+        devices[0].id,
+        { fps: FPS, qrbox: QRBOX },
+        (decodedText) => verifyQr(decodedText),
+        (_err) => {}
+      );
+
+      running = true;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      showInitial();
+      el("btnClear").addEventListener("click", showInitial);
+      startScanner().catch(_ => showBad("خطا در شروع دوربین", "start_fail"));
+    });
+  </script>
+</body>
+</html>

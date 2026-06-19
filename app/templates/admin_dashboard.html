@@ -1,0 +1,46 @@
+{% extends "admin_base.html" %}
+{% block title %}داشبورد{% endblock %}
+{% block content %}
+<div class="grid">
+    <div class="kpi card">
+        <div class="box">کل دانشجو: {{ stats.total_students }}</div>
+        <div class="box">کل کارت: {{ stats.total_cards }}</div>
+        <div class="box">کل اسکن: {{ stats.total_scans }}</div>
+    </div>
+    <div class="kpi card">
+        <div class="box">کارت فعال: {{ stats.active_cards }}</div>
+        <div class="box">کارت غیرفعال: {{ stats.inactive_cards }}</div>
+        <div class="box">کارت باطل شده: {{ stats.revoked_cards }}</div>
+    </div>
+    <div class="kpi card"><div class="box">اسکن موفق: {{ stats.ok_scans }}</div></div>
+</div>
+
+<hr>
+
+<!-- دکمه افزودن دانشجو -->
+<a href="/admin/add-student"><button>➕ افزودن دانشجو</button></a>
+
+<!-- فرم تولید QR برای یک دانشجو -->
+<h3>تولید QR برای یک دانشجو</h3>
+<form method="post" action="/admin/generate-qr" class="toolbar">
+    <label>شناسه (ID) دانشجو:</label>
+    <input type="number" name="student_id" min="1" required>
+    <button type="submit">🖨️ تولید QR</button>
+</form>
+
+{% if request.query_params.get("qr_one") %}
+<p style="color:green;">✅ QR برای شناسهٔ انتخاب شده در پس‌زمینه تولید شد.</p>
+{% endif %}
+
+<hr>
+
+<!-- تولید QR برای تمام دانشجویان -->
+<h3>تولید QR برای تمام دانشجویان</h3>
+<form method="post" action="/admin/generate-all-qrs" class="toolbar">
+    <button type="submit">🖨️ تولید QR برای همه</button>
+</form>
+
+{% if request.query_params.get("qr_all") %}
+<p style="color:green;">✅ درخواست تولید QR برای همه دانشجویان ثبت شد.</p>
+{% endif %}
+{% endblock %}

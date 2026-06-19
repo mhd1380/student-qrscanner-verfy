@@ -1,0 +1,59 @@
+{% extends "admin_base.html" %}
+{% block title %}گزارش اسکن‌ها{% endblock %}
+
+{% block content %}
+<div class="grid">
+  <div class="card">
+    <form method="get" class="toolbar">
+      <input name="q" value="{{ q }}" placeholder="جستجو: QR خام / نام / شماره"/>
+      <select name="result">
+        <option value="">همه نتایج</option>
+        <option value="ok" {% if result=="ok" %}selected{% endif %}>موفق</option>
+        <option value="invalid" {% if result=="invalid" %}selected{% endif %}>نامعتبر</option>
+        <option value="bad_sig" {% if result=="bad_sig" %}selected{% endif %}>امضای نامعتبر</option>
+        <option value="expired" {% if result=="expired" %}selected{% endif %}>منقضی</option>
+        <option value="not_found" {% if result=="not_found" %}selected{% endif %}>دانشجو یافت نشد</option>
+        <option value="no_card" {% if result=="no_card" %}selected{% endif %}>بدون کارت</option>
+        <option value="inactive" {% if result=="inactive" %}selected{% endif %}>کارت غیرفعال</option>
+        <option value="revoked" {% if result=="revoked" %}selected{% endif %}>کارت باطل</option>
+      </select>
+      <button type="submit">اعمال</button>
+
+      <a class="btnLink" href="/admin/logs.csv{% if result %}?result={{ result }}{% endif %}" style="text-decoration:none; display:inline-block;">
+        خروجی CSV
+      </a>
+    </form>
+
+    <div style="margin-top:12px; overflow:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Log ID</th>
+            <th>نتیجه</th>
+            <th>دانشجو</th>
+            <th>شماره</th>
+            <th>QR (خلاصه)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log, st in rows %}
+          <tr>
+            <td>{{ log.id }}</td>
+            <td><span class="pill">{{ log.result }}</span></td>
+            <td>{{ st.full_name if st else "-" }}</td>
+            <td>{{ st.student_number if st else "-" }}</td>
+            <td style="max-width:420px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+              {{ log.raw_qr }}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="muted" style="margin-top:10px;">
+      برای عملکرد بهتر، ۵۰۰ مورد آخر نمایش داده می‌شود.
+    </div>
+  </div>
+</div>
+{% endblock %}

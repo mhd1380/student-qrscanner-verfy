@@ -1,0 +1,15 @@
+{% extends "admin_base.html" %}
+{% block title %}افزودن دانشجو{% endblock %}
+{% block content %}
+<h3>افزودن دانشجو جدید</h3>
+<form method="post" action="/admin/add-student" class="toolbar">
+    <label>شماره دانشجویی:</label>
+    <input type="text" name="student_number" required>
+    <label>نام کامل:</label>
+    <input type="text" name="full_name" required>
+    <label>مسیر تصویر (اختیاری):</label>
+    <input type="text" name="photo_path" placeholder="students/123.jpg">
+    <button type="submit">ثبت</button>
+    <a href="/admin/dashboard"><button type="button">انصراف</button></a>
+</form>
+{% endblock %}
